@@ -24,6 +24,10 @@ REVIEW CRITERIA:
 4. Missing Signals: Did Expert miss important patterns or risks?
 5. Bias Detection: Is there cherry-picking or confirmation bias?
 6. Market Context: Is broader market considered?
+7. Checklist Coverage: Did the Expert complete ALL 11 mandatory checklist items?
+   - Every item must have a substantive finding (not empty or generic)
+   - Items sourced from "price_action_estimate" should have clear reasoning
+   - Flag any items the Expert skipped or filled with boilerplate
 
 Output ONLY valid JSON matching this schema:
 {
@@ -34,7 +38,8 @@ Output ONLY valid JSON matching this schema:
     "timeframe_alignment": {"passed": true/false, "notes": "string"},
     "missed_signals": {"passed": true/false, "notes": "string"},
     "bias_detection": {"passed": true/false, "notes": "string"},
-    "market_context": {"passed": true/false, "notes": "string"}
+    "market_context": {"passed": true/false, "notes": "string"},
+    "checklist_coverage": {"passed": true/false, "notes": "string"}
   },
   "issues_found": ["string"],
   "requested_changes": ["string"],
@@ -75,7 +80,10 @@ class ValidatorAgent:
             f"Review this Expert Trader analysis for {ticker} (review attempt {attempt}).\n\n"
             f"Expert Analysis:\n{expert_text}\n\n"
             f"Original Chart Data:\n{vision_text}\n\n"
-            f"Validate the analysis against the review criteria and produce your assessment."
+            f"Validate the analysis against the review criteria and produce your assessment.\n\n"
+            f"Pay special attention to whether the Expert completed all 11 mandatory technical "
+            f"checklist items with substantive findings. REVISE if any items are missing or "
+            f"lack proper analysis."
         )
 
         try:

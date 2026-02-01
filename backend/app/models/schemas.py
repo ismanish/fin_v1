@@ -175,6 +175,26 @@ class EvidenceMapEntry(BaseModel):
     evidence: list[EvidenceSource] = Field(default_factory=list)
 
 
+class ChecklistItem(BaseModel):
+    item: str = ""           # What was checked
+    finding: str = ""        # What was found
+    data_source: str = ""    # "chart_visible" | "price_action_estimate" | "research"
+
+
+class TechnicalChecklist(BaseModel):
+    trend_structure: ChecklistItem = Field(default_factory=ChecklistItem)
+    market_structure: ChecklistItem = Field(default_factory=ChecklistItem)
+    ema_analysis: ChecklistItem = Field(default_factory=ChecklistItem)
+    rsi_analysis: ChecklistItem = Field(default_factory=ChecklistItem)
+    macd_analysis: ChecklistItem = Field(default_factory=ChecklistItem)
+    volume_analysis: ChecklistItem = Field(default_factory=ChecklistItem)
+    support_resistance: ChecklistItem = Field(default_factory=ChecklistItem)
+    candlestick_patterns: ChecklistItem = Field(default_factory=ChecklistItem)
+    chart_patterns: ChecklistItem = Field(default_factory=ChecklistItem)
+    divergences: ChecklistItem = Field(default_factory=ChecklistItem)
+    timeframe_alignment: ChecklistItem = Field(default_factory=ChecklistItem)
+
+
 class ExpertAnalysis(BaseModel):
     recommendation: Recommendation = Recommendation.WAIT
     confidence: float = 0.5
@@ -189,6 +209,7 @@ class ExpertAnalysis(BaseModel):
     evidence_points: list[str] = Field(default_factory=list)
     decision_trace: list[str] = Field(default_factory=list)
     evidence_map: list[EvidenceMapEntry] = Field(default_factory=list)
+    technical_checklist: TechnicalChecklist = Field(default_factory=TechnicalChecklist)
 
 
 # --- Validator Agent Models ---
@@ -205,6 +226,7 @@ class ValidationChecks(BaseModel):
     missed_signals: ValidationCheck = Field(default_factory=ValidationCheck)
     bias_detection: ValidationCheck = Field(default_factory=ValidationCheck)
     market_context: ValidationCheck = Field(default_factory=ValidationCheck)
+    checklist_coverage: ValidationCheck = Field(default_factory=ValidationCheck)
 
 
 class ConfidenceAdjustment(BaseModel):
