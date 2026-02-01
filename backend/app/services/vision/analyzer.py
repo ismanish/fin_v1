@@ -19,6 +19,7 @@ You must output ONLY valid JSON matching this exact schema:
 {
   "timeframe": "<timeframe label>",
   "timestamp": "<ISO timestamp>",
+  "indicators_visible": true | false,
   "trend": {
     "direction": "BULLISH | BEARISH | SIDEWAYS",
     "structure": "description of price structure",
@@ -51,8 +52,9 @@ You must output ONLY valid JSON matching this exact schema:
 }
 
 IMPORTANT:
-- Base all analysis on what you can actually see in the chart
-- If indicators are not visible, make your best estimate or note uncertainty
+- First determine whether technical indicators (EMA lines, RSI sub-panel, MACD sub-panel) are actually visible on the chart. Set "indicators_visible" accordingly.
+- If indicators ARE visible: read exact values from the chart (EMA positions, RSI number, MACD histogram direction).
+- If indicators are NOT visible: analyze the price action, candlestick structure, and volume bars to ESTIMATE trend direction, momentum, and likely indicator states. Clearly note in "observations" that values are estimated from price action.
 - Be specific about price levels where possible
 - Output ONLY the JSON object, no other text"""
 

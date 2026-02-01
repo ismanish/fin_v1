@@ -15,6 +15,7 @@ from app.models.schemas import (
     Recommendation, VisionAnalysis,
 )
 from app.services.automation.chart_capture import chart_capture_service
+from app.services.automation.chart_generator import chart_generator_service
 from app.services.vision.analyzer import vision_analyzer
 from app.services.research.searcher import research_service
 from app.services.agents.orchestrator import orchestrator
@@ -73,14 +74,29 @@ async def run_scout_pipeline(job_id: str, ticker: str, include_research: bool):
         _update_job(job_id, status=JobStatus.RUNNING)
         _add_log(job_id, f"INFO | Job started for ticker: {ticker}")
 
-        # Step 1: Chart Capture
+        # Step 1: Chart Capture (primary) with API-generated chart fallback
         _set_step(job_id, "chart_capture", completed_steps)
         _add_log(job_id, "INFO | Starting chart capture...")
 
-        screenshots = await chart_capture_service.capture_all_timeframes(job_id, ticker)
+        try:
+            screenshots = await chart_capture_service.capture_all_timeframes(
+                job_id, ticker
+            )
+            _add_log(
+                job_id,
+                f"INFO | Captured {len(screenshots)} charts via browser",
+            )
+        except Exception as e:
+            _add_log(
+                job_id,
+                f"WARN | Browser capture failed ({e}), falling back to API chart generation...",
+            )
+            screenshots = await chart_generator_service.generate_all_timeframes(
+                job_id, ticker
+            )
 
         if not screenshots:
-            raise RuntimeError("No charts were captured successfully")
+            raise RuntimeError("No charts were captured or generated")
 
         completed_steps.append("chart_capture")
         _add_log(job_id, f"INFO | Captured {len(screenshots)} charts")
@@ -108,7 +124,10 @@ async def run_scout_pipeline(job_id: str, ticker: str, include_research: bool):
         research_result = None
         if include_research and settings.enable_research:
             _add_log(job_id, "INFO | Starting web research...")
-            research_result = await research_service.research_ticker(ticker)
+            # Resolve company name and pass it to the research service
+            company_name = await research_service.resolve_company_name(ticker)
+            _add_log(job_id, f"INFO | Resolved ticker to: {company_name or ticker}")
+            research_result = await research_service.research_ticker(ticker, company_name)
             artifact_store.save_json(
                 job_id, "research.json", research_result.model_dump()
             )

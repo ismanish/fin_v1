@@ -137,6 +137,11 @@ class VisionAnalysis(BaseModel):
     patterns: list[str] = Field(default_factory=list)
     observations: list[str] = Field(default_factory=list)
     confidence: float = 0.5
+    indicators_visible: bool | None = Field(
+        default=None,
+        description="Whether technical indicators (EMAs, RSI, MACD) were visible on the chart. "
+        "None means the model did not report; False means estimated from price action.",
+    )
 
 
 # --- Expert Trader Agent Models ---
